@@ -11,6 +11,10 @@
 #include "ui_AudioInput.h"
 #include "ui_AudioOutput.h"
 
+#ifdef USE_GPIO_PTT
+class GpioPttConfigWidget;
+#endif
+
 class AudioInputDialog : public ConfigWidget, public Ui::AudioInput {
 private:
 	Q_OBJECT
@@ -25,6 +29,10 @@ protected:
 	void updateEchoEnableState();
 
 	void showSpeexNoiseSuppressionSlider(bool show);
+
+#ifdef USE_GPIO_PTT
+	GpioPttConfigWidget *m_gpioPttConfig = nullptr;
+#endif
 
 public:
 	/// The unique name of this ConfigWidget

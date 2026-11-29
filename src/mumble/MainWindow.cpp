@@ -7,6 +7,9 @@
 
 #include "ACL.h"
 #include "ACLEditor.h"
+#ifdef USE_GPIO_PTT
+#	include "GpioPtt.h"
+#endif
 #include "About.h"
 #include "AudioInput.h"
 #include "AudioStats.h"
@@ -4257,6 +4260,12 @@ void MainWindow::openConfigDialog() {
 			Themes::apply();
 		}
 	});
+#ifdef USE_GPIO_PTT
+	if (gpioPtt) {
+		// Re-open the GPIO lines with the (possibly) changed settings
+		QObject::connect(dlg, &ConfigDialog::settingsAccepted, gpioPtt, &GpioPtt::reconfigure);
+	}
+#endif
 
 	if (dlg->exec() == QDialog::Accepted) {
 		setupView(false);

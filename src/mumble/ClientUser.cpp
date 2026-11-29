@@ -8,6 +8,10 @@
 #include "AudioOutput.h"
 #include "Channel.h"
 #include "PluginManager.h"
+#ifdef USE_GPIO_PTT
+#	include "GpioPtt.h"
+#	include "MainWindow.h"
+#endif
 #include "Global.h"
 
 QHash< unsigned int, ClientUser * > ClientUser::c_qmUsers;
@@ -66,6 +70,16 @@ ClientUser *ClientUser::add(unsigned int uiSession, QObject *po) {
 
 	QObject::connect(p, &ClientUser::talkingStateChanged, Global::get().pluginManager,
 					 &PluginManager::on_userTalkingStateChanged);
+
+#ifdef USE_GPIO_PTT
+	if (Global::get().mw && Global::get().mw->gpioPtt) {
+		// talkingStateChanged may be emitted from the audio threads -> queued connection to the main thread
+		QObject::connect(p, &ClientUser::talkingStateChanged, Global::get().mw->gpioPtt, &GpioPtt::updateTalkOutput,
+						 Qt::QueuedConnection);
+		// A user that leaves while talking must not keep the output active
+		QObject::connect(p, &QObject::destroyed, Global::get().mw->gpioPtt, &GpioPtt::updateTalkOutput);
+	}
+#endif
 
 	return p;
 }

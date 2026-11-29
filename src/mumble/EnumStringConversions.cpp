@@ -88,6 +88,11 @@
 	PROCESS(Settings::RecordingMode, RecordingMultichannelAndTransport, "MultichannelAndTransport") \
 	PROCESS(Settings::RecordingMode, RecordingTransportStandalone, "TransportStandalone")
 
+#define GPIO_BIAS_VALUES                                      \
+	PROCESS(Settings::GpioBias, GpioBiasDisabled, "Disabled") \
+	PROCESS(Settings::GpioBias, GpioBiasPullUp, "PullUp")     \
+	PROCESS(Settings::GpioBias, GpioBiasPullDown, "PullDown")
+
 #define STYLETYPE_VALUES               \
 	PROCESS(StyleType, Auto, "Auto")   \
 	PROCESS(StyleType, Light, "Light") \
@@ -200,6 +205,9 @@
 	AFTER_CODE                                         \
 	BEFORE_CODE(Settings::RecordingMode)               \
 	RECORDING_MODE_VALUES                              \
+	AFTER_CODE                                         \
+	BEFORE_CODE(Settings::GpioBias)                    \
+	GPIO_BIAS_VALUES                                   \
 	AFTER_CODE                                         \
 	BEFORE_CODE(StyleType)                             \
 	STYLETYPE_VALUES                                   \

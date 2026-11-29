@@ -43,6 +43,9 @@
 #include "QtWidgetUtils.h"
 #include "SSL.h"
 #include "SocketRPC.h"
+#ifdef USE_GPIO_PTT
+#	include "GpioPtt.h"
+#endif
 #include "TalkingUI.h"
 #include "Themes.h"
 #include "Translations.h"
@@ -834,6 +837,15 @@ int main(int argc, char **argv) {
 #endif
 
 	SocketRPC *srpc = new SocketRPC(QLatin1String("Mumble"));
+
+#ifdef USE_GPIO_PTT
+	Global::get().mw->gpioPtt = new GpioPtt(Global::get().mw);
+	QObject::connect(Global::get().mw, &MainWindow::disconnectedFromServer, Global::get().mw->gpioPtt,
+					 &GpioPtt::updateTalkOutput);
+	QObject::connect(Global::get().mw, &MainWindow::serverSynchronized, Global::get().mw->gpioPtt,
+					 &GpioPtt::updateTalkOutput);
+	Global::get().mw->gpioPtt->reconfigure();
+#endif
 
 	Global::get().l->log(Log::Information, MainWindow::tr("Welcome to Mumble."));
 

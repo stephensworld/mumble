@@ -70,6 +70,10 @@ public:
 	OpenURLEvent(QUrl url);
 };
 
+#ifdef USE_GPIO_PTT
+class GpioPtt;
+#endif
+
 class MainWindow : public QMainWindow, public Ui::MainWindow {
 	friend class UserModel;
 
@@ -90,6 +94,11 @@ public:
 
 	/// "Action" for when there are no actions available
 	QAction *qaEmpty;
+
+#ifdef USE_GPIO_PTT
+	/// Push-to-Talk via GPIO input line and "somebody is talking" GPIO output (owned by this window)
+	GpioPtt *gpioPtt = nullptr;
+#endif
 
 	GlobalShortcut *gsPushTalk, *gsResetAudio, *gsMuteSelf, *gsDeafSelf;
 	GlobalShortcut *gsUnlink, *gsPushMute, *gsJoinChannel;

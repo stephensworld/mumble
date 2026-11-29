@@ -224,6 +224,18 @@
 	PROCESS(ptt_window, PTTWINDOW_GEOMETRY_KEY, qbaPTTButtonWindowGeometry)
 
 
+#define GPIO_PTT_SETTINGS                                             \
+	PROCESS(gpio_ptt, GPIO_PTT_ENABLED_KEY, bGpioPttEnabled)          \
+	PROCESS(gpio_ptt, GPIO_PTT_CHIP_KEY, qsGpioChip)                  \
+	PROCESS(gpio_ptt, GPIO_PTT_LINE_KEY, iGpioPttLine)                \
+	PROCESS(gpio_ptt, GPIO_PTT_ACTIVE_LOW_KEY, bGpioPttActiveLow)     \
+	PROCESS(gpio_ptt, GPIO_PTT_BIAS_KEY, gpioPttBias)                 \
+	PROCESS(gpio_ptt, GPIO_PTT_DEBOUNCE_MS_KEY, iGpioPttDebounceMs)   \
+	PROCESS(gpio_ptt, GPIO_TALK_OUT_ENABLED_KEY, bGpioTalkOutEnabled) \
+	PROCESS(gpio_ptt, GPIO_TALK_OUT_LINE_KEY, iGpioTalkOutLine)       \
+	PROCESS(gpio_ptt, GPIO_TALK_OUT_ACTIVE_LOW_KEY, bGpioTalkOutActiveLow)
+
+
 #define RECORDING_SETTINGS                                  \
 	PROCESS(recording, RECORDING_PATH_KEY, qsRecordingPath) \
 	PROCESS(recording, RECORDING_FILE_KEY, qsRecordingFile) \
@@ -337,6 +349,7 @@
 	CHANNEL_HIERARCHY_SETTINGS \
 	MANUAL_PLUGIN_SETTINGS     \
 	PTT_WINDOW_SETTINGS        \
+	GPIO_PTT_SETTINGS          \
 	RECORDING_SETTINGS         \
 	HIDDEN_SETTINGS            \
 	WIN_OVERLAY_SETTINGS       \
@@ -378,6 +391,8 @@
 	MANUAL_PLUGIN_SETTINGS                               \
 	INTERMEDIATE_OPERATION                               \
 	PTT_WINDOW_SETTINGS                                  \
+	INTERMEDIATE_OPERATION                               \
+	GPIO_PTT_SETTINGS                                    \
 	INTERMEDIATE_OPERATION                               \
 	RECORDING_SETTINGS                                   \
 	INTERMEDIATE_OPERATION                               \

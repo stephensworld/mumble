@@ -10,6 +10,11 @@
 #include "AudioOutput.h"
 #include "AudioOutputSample.h"
 #include "AudioOutputToken.h"
+#ifdef USE_GPIO_PTT
+#	include "GpioPttConfig.h"
+
+#	include <QtWidgets/QBoxLayout>
+#endif
 #include "NetworkConfig.h"
 #include "Utils.h"
 #include "Global.h"
@@ -83,6 +88,16 @@ AudioInputDialog::AudioInputDialog(Settings &st) : ConfigWidget(st) {
 	qrbNoiseSupRNNoise->setVisible(false);
 	qrbNoiseSupBoth->setVisible(false);
 #endif
+
+#ifdef USE_GPIO_PTT
+	// Place the GPIO Push-to-Talk settings right below the transmission settings
+	m_gpioPttConfig = new GpioPttConfigWidget(this);
+	if (auto *boxLayout = qobject_cast< QBoxLayout * >(layout())) {
+		boxLayout->insertWidget(boxLayout->indexOf(qgbTransmission) + 1, m_gpioPttConfig);
+	} else {
+		layout()->addWidget(m_gpioPttConfig);
+	}
+#endif
 }
 
 QString AudioInputDialog::title() const {
@@ -133,6 +148,9 @@ void AudioInputDialog::load(const Settings &r) {
 		qrbSNR->setChecked(true);
 
 	loadCheckBox(qcbPushWindow, r.bShowPTTButtonWindow);
+#ifdef USE_GPIO_PTT
+	m_gpioPttConfig->load(r);
+#endif
 	loadCheckBox(qcbEnableCuePTT, r.audioCueEnabledPTT);
 	loadCheckBox(qcbEnableCueVAD, r.audioCueEnabledVAD);
 	updateAudioCueEnabled();
@@ -261,6 +279,9 @@ void AudioInputDialog::save() const {
 	s.audioCueEnabledVAD   = qcbEnableCueVAD->isChecked();
 	s.qsTxAudioCueOn       = qlePushClickPathOn->text();
 	s.qsTxAudioCueOff      = qlePushClickPathOff->text();
+#ifdef USE_GPIO_PTT
+	m_gpioPttConfig->save(s);
+#endif
 
 	s.bTxMuteCue  = qcbMuteCue->isChecked();
 	s.qsTxMuteCue = qleMuteCuePath->text();
