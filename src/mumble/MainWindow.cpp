@@ -23,6 +23,9 @@
 #include "NetworkConfig.h"
 #include "GlobalShortcut.h"
 #include "GlobalShortcutTypes.h"
+#ifdef USE_GPIO_PTT
+#	include "GpioPtt.h"
+#endif
 #ifdef USE_OVERLAY
 #	include "OverlayClient.h"
 #endif
@@ -4257,6 +4260,12 @@ void MainWindow::openConfigDialog() {
 			Themes::apply();
 		}
 	});
+#ifdef USE_GPIO_PTT
+	if (gpioPtt) {
+		// Re-open the GPIO lines with the (possibly) changed settings
+		QObject::connect(dlg, &ConfigDialog::settingsAccepted, gpioPtt, &GpioPtt::reconfigure);
+	}
+#endif
 
 	if (dlg->exec() == QDialog::Accepted) {
 		setupView(false);

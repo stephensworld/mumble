@@ -847,6 +847,14 @@ if(gpio-ptt)
 		message(FATAL_ERROR "gpio-ptt: <linux/gpio.h> does not provide the GPIO uAPI v2 (kernel headers >= 5.10 required). Install newer kernel headers or configure with -Dgpio-ptt=OFF.")
 	endif()
 
+	target_sources(mumble_client_lib
+		PRIVATE
+			"GpioPtt.cpp"
+			"GpioPtt.h"
+			"GpioPttConfig.cpp"
+			"GpioPttConfig.h"
+	)
+
 	target_compile_definitions(mumble_client_lib PUBLIC "USE_GPIO_PTT")
 endif()
 

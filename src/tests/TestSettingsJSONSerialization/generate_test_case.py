@@ -168,6 +168,8 @@ def getDefaultValueForType(dataType):
         return "Settings::Socks5Proxy"
     elif dataType in ["RecordingMode"]:
         return "Settings::RecordingMultichannel"
+    elif dataType in ["GpioBias"]:
+        return "Settings::GpioBiasPullDown"
     elif dataType in ["StyleType"]:
         return "StyleType::Dark"
     elif dataType.startswith("QMap") or dataType.startswith("QHash"):

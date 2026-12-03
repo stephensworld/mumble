@@ -216,6 +216,7 @@ struct Settings {
 		RecordingMultichannelAndTransport,
 		RecordingTransportStandalone
 	};
+	enum GpioBias { GpioBiasDisabled, GpioBiasPullUp, GpioBiasPullDown };
 
 	typedef QPair< QList< QSslCertificate >, QSslKey > KeyPair;
 
@@ -465,6 +466,15 @@ struct Settings {
 	// PTT Button window
 	bool bShowPTTButtonWindow             = false;
 	QByteArray qbaPTTButtonWindowGeometry = {};
+
+	// GPIO Push-to-Talk (only used if built with USE_GPIO_PTT, but always (de)serialized so that the settings
+	// file stays the same regardless of the build configuration)
+	bool bGpioPttEnabled   = false;
+	QString qsGpioChip     = QLatin1String("/dev/gpiochip0");
+	int iGpioPttLine       = 17;
+	bool bGpioPttActiveLow = true;
+	GpioBias gpioPttBias   = GpioBiasPullUp;
+	int iGpioPttDebounceMs = 20;
 
 	// Network settings
 	bool bTCPCompat   = false;

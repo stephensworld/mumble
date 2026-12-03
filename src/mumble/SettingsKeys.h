@@ -256,6 +256,14 @@ const SettingsKey MANUALPLUGIN_SILENT_USER_LIFETIME_KEY = { "silent_user_lifetim
 const SettingsKey DISPLAY_PTTWINDOW_KEY  = { "display_ptt_window" };
 const SettingsKey PTTWINDOW_GEOMETRY_KEY = { "ptt_window_geometry" };
 
+// GPIO Push-to-Talk
+const SettingsKey GPIO_PTT_ENABLED_KEY     = { "enabled" };
+const SettingsKey GPIO_PTT_CHIP_KEY        = { "chip" };
+const SettingsKey GPIO_PTT_LINE_KEY        = { "line" };
+const SettingsKey GPIO_PTT_ACTIVE_LOW_KEY  = { "active_low" };
+const SettingsKey GPIO_PTT_BIAS_KEY        = { "bias" };
+const SettingsKey GPIO_PTT_DEBOUNCE_MS_KEY = { "debounce_ms" };
+
 // Recording
 const SettingsKey RECORDING_PATH_KEY   = { "recording_path" };
 const SettingsKey RECORDING_FILE_KEY   = { "recording_file" };

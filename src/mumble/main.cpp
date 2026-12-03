@@ -29,6 +29,9 @@
 #ifdef USE_VLD
 #	include "vld.h"
 #endif
+#ifdef USE_GPIO_PTT
+#	include "GpioPtt.h"
+#endif
 #include "ApplicationPalette.h"
 #include "Channel.h"
 #include "ChannelListenerManager.h"
@@ -834,6 +837,11 @@ int main(int argc, char **argv) {
 #endif
 
 	SocketRPC *srpc = new SocketRPC(QLatin1String("Mumble"));
+
+#ifdef USE_GPIO_PTT
+	Global::get().mw->gpioPtt = new GpioPtt(Global::get().mw);
+	Global::get().mw->gpioPtt->reconfigure();
+#endif
 
 	Global::get().l->log(Log::Information, MainWindow::tr("Welcome to Mumble."));
 
