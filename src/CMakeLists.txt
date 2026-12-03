@@ -220,7 +220,8 @@ set(BUILD_SHARED_LIBS ${PREV_BUILD_SHARED_LIBS} CACHE BOOL "" FORCE)
 
 target_link_libraries(shared PUBLIC Tracy::TracyClient)
 
-find_package("spdlog" 1.10 REQUIRED)
+# 1.11 is required for spdlog::sinks::qt_color_sink
+find_package("spdlog" 1.11 REQUIRED)
 
 target_link_libraries(shared PUBLIC spdlog::spdlog)
 

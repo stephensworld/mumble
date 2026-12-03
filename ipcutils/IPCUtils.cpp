@@ -6,8 +6,12 @@
 #include "IPCUtils.h"
 
 #ifndef _WIN32
-#	include <format>
 #	include <cstdlib>
+#	include <string>
+#	include <version>
+#	ifdef __cpp_lib_format
+#		include <format>
+#	endif
 
 #	include <unistd.h>
 #endif
@@ -27,7 +31,12 @@ std::filesystem::path getRuntimeDirectory() {
 	if (xdgRuntimeDir != nullptr && xdgRuntimeDir[0] != '\0') {
 		runtimeDir = std::filesystem::path(xdgRuntimeDir) / "info.mumble.Mumble";
 	} else {
+#		ifdef __cpp_lib_format
 		runtimeDir = std::filesystem::temp_directory_path() / std::format("info.mumble.Mumble_{}", getuid());
+#		else
+		// Older standard libraries (e.g. libstdc++ 12) do not provide std::format
+		runtimeDir = std::filesystem::temp_directory_path() / ("info.mumble.Mumble_" + std::to_string(getuid()));
+#		endif
 	}
 #	endif
 
