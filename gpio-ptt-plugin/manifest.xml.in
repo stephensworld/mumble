@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bundle version="1.0.0">
+  <assets>
+@MANIFEST_PLUGIN_ENTRIES@  </assets>
+  <name>GPIO Push-to-Talk</name>
+  <version>@PROJECT_VERSION@</version>
+</bundle>

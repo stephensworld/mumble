@@ -1,0 +1,27 @@
+# Configuration of the Mumble "GPIO Push-to-Talk" plugin.
+# Copy to ~/.config/mumble-gpio-ptt.conf (or set MUMBLE_GPIO_PTT_CONFIG to another path).
+# Changes take effect when the plugin is (re-)enabled: Settings > Plugins, untick and tick "Enable".
+
+# GPIO chip character device (Raspberry Pi 1-4: /dev/gpiochip0; Pi 5 with older kernels: /dev/gpiochip4)
+chip = /dev/gpiochip0
+
+# --- Push-to-Talk input ---------------------------------------------------
+# Line offset on the chip (= BCM GPIO number on a Raspberry Pi); "off" disables the input
+ptt_line = 17
+# true: line is active (= transmit) when pulled to GND, e.g. a button between the pin and GND
+ptt_active_low = true
+# pull-up | pull-down | disabled | as-is
+ptt_bias = pull-up
+# Debounce period in milliseconds (0 = off)
+ptt_debounce_ms = 20
+# Switch Mumble's transmission mode to Push-to-Talk when the plugin is enabled.
+# Otherwise (voice activation / continuous) Mumble also transmits while the input is inactive.
+force_ptt_mode = false
+
+# --- "Others talking" output ----------------------------------------------
+# Active while any other user is talking, whispering or shouting; "off" disables the output
+out_line = 27
+# Chip of the output line, defaults to "chip"
+#out_chip = /dev/gpiochip0
+# true: the pin is driven low while active
+out_active_low = false
