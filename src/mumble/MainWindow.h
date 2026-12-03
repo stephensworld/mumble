@@ -96,7 +96,7 @@ public:
 	QAction *qaEmpty;
 
 #ifdef USE_GPIO_PTT
-	/// Push-to-Talk via GPIO input line (owned by this window)
+	/// Push-to-Talk via GPIO input line and "somebody is talking" GPIO output (owned by this window)
 	GpioPtt *gpioPtt = nullptr;
 #endif
 

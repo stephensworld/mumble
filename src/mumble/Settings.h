@@ -475,6 +475,10 @@ struct Settings {
 	bool bGpioPttActiveLow = true;
 	GpioBias gpioPttBias   = GpioBiasPullUp;
 	int iGpioPttDebounceMs = 20;
+	// GPIO output that is active while somebody else is talking (uses qsGpioChip as well)
+	bool bGpioTalkOutEnabled   = false;
+	int iGpioTalkOutLine       = 27;
+	bool bGpioTalkOutActiveLow = false;
 
 	// Network settings
 	bool bTCPCompat   = false;

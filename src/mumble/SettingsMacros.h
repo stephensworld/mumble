@@ -224,13 +224,16 @@
 	PROCESS(ptt_window, PTTWINDOW_GEOMETRY_KEY, qbaPTTButtonWindowGeometry)
 
 
-#define GPIO_PTT_SETTINGS                                         \
-	PROCESS(gpio_ptt, GPIO_PTT_ENABLED_KEY, bGpioPttEnabled)      \
-	PROCESS(gpio_ptt, GPIO_PTT_CHIP_KEY, qsGpioChip)              \
-	PROCESS(gpio_ptt, GPIO_PTT_LINE_KEY, iGpioPttLine)            \
-	PROCESS(gpio_ptt, GPIO_PTT_ACTIVE_LOW_KEY, bGpioPttActiveLow) \
-	PROCESS(gpio_ptt, GPIO_PTT_BIAS_KEY, gpioPttBias)             \
-	PROCESS(gpio_ptt, GPIO_PTT_DEBOUNCE_MS_KEY, iGpioPttDebounceMs)
+#define GPIO_PTT_SETTINGS                                             \
+	PROCESS(gpio_ptt, GPIO_PTT_ENABLED_KEY, bGpioPttEnabled)          \
+	PROCESS(gpio_ptt, GPIO_PTT_CHIP_KEY, qsGpioChip)                  \
+	PROCESS(gpio_ptt, GPIO_PTT_LINE_KEY, iGpioPttLine)                \
+	PROCESS(gpio_ptt, GPIO_PTT_ACTIVE_LOW_KEY, bGpioPttActiveLow)     \
+	PROCESS(gpio_ptt, GPIO_PTT_BIAS_KEY, gpioPttBias)                 \
+	PROCESS(gpio_ptt, GPIO_PTT_DEBOUNCE_MS_KEY, iGpioPttDebounceMs)   \
+	PROCESS(gpio_ptt, GPIO_TALK_OUT_ENABLED_KEY, bGpioTalkOutEnabled) \
+	PROCESS(gpio_ptt, GPIO_TALK_OUT_LINE_KEY, iGpioTalkOutLine)       \
+	PROCESS(gpio_ptt, GPIO_TALK_OUT_ACTIVE_LOW_KEY, bGpioTalkOutActiveLow)
 
 
 #define RECORDING_SETTINGS                                  \

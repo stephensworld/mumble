@@ -257,12 +257,15 @@ const SettingsKey DISPLAY_PTTWINDOW_KEY  = { "display_ptt_window" };
 const SettingsKey PTTWINDOW_GEOMETRY_KEY = { "ptt_window_geometry" };
 
 // GPIO Push-to-Talk
-const SettingsKey GPIO_PTT_ENABLED_KEY     = { "enabled" };
-const SettingsKey GPIO_PTT_CHIP_KEY        = { "chip" };
-const SettingsKey GPIO_PTT_LINE_KEY        = { "line" };
-const SettingsKey GPIO_PTT_ACTIVE_LOW_KEY  = { "active_low" };
-const SettingsKey GPIO_PTT_BIAS_KEY        = { "bias" };
-const SettingsKey GPIO_PTT_DEBOUNCE_MS_KEY = { "debounce_ms" };
+const SettingsKey GPIO_PTT_ENABLED_KEY         = { "enabled" };
+const SettingsKey GPIO_PTT_CHIP_KEY            = { "chip" };
+const SettingsKey GPIO_PTT_LINE_KEY            = { "line" };
+const SettingsKey GPIO_PTT_ACTIVE_LOW_KEY      = { "active_low" };
+const SettingsKey GPIO_PTT_BIAS_KEY            = { "bias" };
+const SettingsKey GPIO_PTT_DEBOUNCE_MS_KEY     = { "debounce_ms" };
+const SettingsKey GPIO_TALK_OUT_ENABLED_KEY    = { "talk_output_enabled" };
+const SettingsKey GPIO_TALK_OUT_LINE_KEY       = { "talk_output_line" };
+const SettingsKey GPIO_TALK_OUT_ACTIVE_LOW_KEY = { "talk_output_active_low" };
 
 // Recording
 const SettingsKey RECORDING_PATH_KEY   = { "recording_path" };

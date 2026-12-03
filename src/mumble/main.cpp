@@ -840,6 +840,10 @@ int main(int argc, char **argv) {
 
 #ifdef USE_GPIO_PTT
 	Global::get().mw->gpioPtt = new GpioPtt(Global::get().mw);
+	QObject::connect(Global::get().mw, &MainWindow::disconnectedFromServer, Global::get().mw->gpioPtt,
+					 &GpioPtt::updateTalkOutput);
+	QObject::connect(Global::get().mw, &MainWindow::serverSynchronized, Global::get().mw->gpioPtt,
+					 &GpioPtt::updateTalkOutput);
 	Global::get().mw->gpioPtt->reconfigure();
 #endif
 

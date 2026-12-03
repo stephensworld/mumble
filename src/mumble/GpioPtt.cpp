@@ -5,12 +5,15 @@
 
 #include "GpioPtt.h"
 
+#include "ClientUser.h"
 #include "Log.h"
 #include "MainWindow.h"
+#include "ServerHandler.h"
 #include "Global.h"
 
 #include <QtCore/QDir>
 #include <QtCore/QFile>
+#include <QtCore/QReadLocker>
 #include <QtCore/QSocketNotifier>
 #include <QtCore/QVariant>
 #include <QtCore/QtDebug>
@@ -26,7 +29,8 @@
 #include <unistd.h>
 
 namespace {
-constexpr const char *GPIO_PTT_CONSUMER = "mumble-ptt";
+constexpr const char *GPIO_PTT_CONSUMER      = "mumble-ptt";
+constexpr const char *GPIO_TALK_OUT_CONSUMER = "mumble-talking";
 
 QString errnoString(int err) {
 	return QString::fromLocal8Bit(std::strerror(err));
@@ -113,14 +117,24 @@ GpioPtt::~GpioPtt() {
 	// Do not touch MainWindow here: we might be destroyed as part of its destruction.
 	m_active = false;
 	closeInput();
+	// Switch off the output before releasing it (after release the line keeps whatever state the driver chooses)
+	closeOutput();
 }
 
 GpioPtt::State GpioPtt::state() const {
 	return m_state;
 }
 
+GpioPtt::OutputState GpioPtt::outputState() const {
+	return m_outState;
+}
+
 QString GpioPtt::errorString() const {
 	return m_error;
+}
+
+QString GpioPtt::outputErrorString() const {
+	return m_outError;
 }
 
 void GpioPtt::reconfigure() {
@@ -128,14 +142,21 @@ void GpioPtt::reconfigure() {
 }
 
 void GpioPtt::configure(const Settings &settings) {
-	// Release PTT in case we are currently holding it, then drop the old line
+	// Release PTT in case we are currently holding it, then drop the old lines
 	setActive(false);
 	closeInput();
+	closeOutput();
 
 	if (settings.bGpioPttEnabled) {
 		openInput(settings);
 	} else {
 		setState(State::Disabled);
+	}
+
+	if (settings.bGpioTalkOutEnabled) {
+		openOutput(settings);
+	} else {
+		setOutputState(OutputState::Disabled);
 	}
 }
 
@@ -214,6 +235,68 @@ void GpioPtt::openInput(const Settings &settings) {
 	}
 }
 
+void GpioPtt::openOutput(const Settings &settings) {
+	const QString chipPath = settings.qsGpioChip.trimmed();
+	const int line         = settings.iGpioTalkOutLine;
+
+	if (settings.bGpioPttEnabled && line == settings.iGpioPttLine) {
+		setOutputError(tr("The talk output line must differ from the Push-to-Talk input line"));
+		return;
+	}
+
+	gpio_v2_line_request request;
+	std::memset(&request, 0, sizeof(request));
+	std::strncpy(request.consumer, GPIO_TALK_OUT_CONSUMER, sizeof(request.consumer) - 1);
+
+	__u64 flags = GPIO_V2_LINE_FLAG_OUTPUT;
+	if (settings.bGpioTalkOutActiveLow) {
+		flags |= GPIO_V2_LINE_FLAG_ACTIVE_LOW;
+	}
+	request.config.flags = flags;
+	// Start inactive (logical 0)
+	request.config.num_attrs            = 1;
+	request.config.attrs[0].mask        = 1;
+	request.config.attrs[0].attr.id     = GPIO_V2_LINE_ATTR_ID_OUTPUT_VALUES;
+	request.config.attrs[0].attr.values = 0;
+
+	QString error;
+	const int fd = requestLine(chipPath, line, request, error);
+	if (fd < 0) {
+		setOutputError(error);
+		return;
+	}
+	m_outFd     = fd;
+	m_outActive = false;
+
+	qInfo("GpioPtt: Talk output on %s line %d, active-%s", qPrintable(chipPath), line,
+		  settings.bGpioTalkOutActiveLow ? "low" : "high");
+
+	setOutputState(OutputState::Inactive);
+	updateTalkOutput();
+}
+
+void GpioPtt::updateTalkOutput() {
+	if (m_outFd < 0) {
+		return;
+	}
+
+	bool othersTalking = false;
+	if (Global::get().sh && Global::get().sh->isRunning()) {
+		const unsigned int ownSession = Global::get().uiSession;
+
+		QReadLocker lock(&ClientUser::c_qrwlUsers);
+		for (const ClientUser *user : ClientUser::c_qmUsers) {
+			// Includes Talking, Whispering and Shouting (whisper/shout to us), as shown by the talking icons
+			if (user && user->uiSession != ownSession && user->tsState != Settings::Passive) {
+				othersTalking = true;
+				break;
+			}
+		}
+	}
+
+	setOutputActive(othersTalking);
+}
+
 void GpioPtt::onActivated() {
 	std::array< gpio_v2_line_event, 16 > events;
 
@@ -262,6 +345,15 @@ void GpioPtt::closeInput() {
 	}
 }
 
+void GpioPtt::closeOutput() {
+	if (m_outFd >= 0) {
+		setOutputActive(false, true);
+		::close(m_outFd);
+		m_outFd = -1;
+	}
+	m_outActive = false;
+}
+
 void GpioPtt::setActive(bool active) {
 	if (active == m_active) {
 		return;
@@ -278,11 +370,40 @@ void GpioPtt::setActive(bool active) {
 	}
 }
 
+void GpioPtt::setOutputActive(bool active, bool force) {
+	if (m_outFd < 0 || (active == m_outActive && !force)) {
+		return;
+	}
+
+	gpio_v2_line_values values;
+	std::memset(&values, 0, sizeof(values));
+	values.mask = 1;
+	values.bits = active ? 1 : 0;
+	if (retryingIoctl(m_outFd, GPIO_V2_LINE_SET_VALUES_IOCTL, &values) < 0) {
+		const int err = errno;
+		::close(m_outFd);
+		m_outFd     = -1;
+		m_outActive = false;
+		setOutputError(tr("Setting the GPIO talk output failed: %1").arg(errnoString(err)));
+		return;
+	}
+	m_outActive = active;
+
+	setOutputState(active ? OutputState::Active : OutputState::Inactive);
+}
+
 void GpioPtt::setError(const QString &message) {
 	m_error = message;
-	qWarning("GpioPtt: %s", qPrintable(message));
+	qWarning("GpioPtt (PTT input): %s", qPrintable(message));
 	Log::logOrDefer(Log::Warning, tr("GPIO Push-to-Talk: %1").arg(message.toHtmlEscaped()));
 	setState(State::Error, message);
+}
+
+void GpioPtt::setOutputError(const QString &message) {
+	m_outError = message;
+	qWarning("GpioPtt (talk output): %s", qPrintable(message));
+	Log::logOrDefer(Log::Warning, tr("GPIO talk output: %1").arg(message.toHtmlEscaped()));
+	setOutputState(OutputState::Error, message);
 }
 
 void GpioPtt::setState(State state, const QString &message) {
@@ -291,6 +412,14 @@ void GpioPtt::setState(State state, const QString &message) {
 	}
 	m_state = state;
 	emit stateChanged(state, message);
+}
+
+void GpioPtt::setOutputState(OutputState state, const QString &message) {
+	if (state != OutputState::Error) {
+		m_outError.clear();
+	}
+	m_outState = state;
+	emit outputStateChanged(state, message);
 }
 
 QList< QPair< QString, QString > > GpioPtt::availableChips() {
