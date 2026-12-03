@@ -49,6 +49,7 @@ elseif(UNIX)
 		option(pipewire "Build support for PipeWire." ON)
 		option(pulseaudio "Build support for PulseAudio." ON)
 		option(speechd "Build support for Speech Dispatcher." ON)
+		option(gpio-ptt "Build support for Push-to-Talk via a GPIO input line (Linux GPIO character device, uAPI v2)." OFF)
 	endif()
 
 	option(dbus "Enable DBus support/interface" ON)
@@ -836,6 +837,17 @@ if(dbus AND (NOT WIN32 AND NOT APPLE))
 	
 	target_compile_definitions(mumble_client_lib PUBLIC "USE_DBUS")
 	target_link_libraries(mumble_client_lib PUBLIC Qt6::DBus)
+endif()
+
+if(gpio-ptt)
+	include(CheckSymbolExists)
+	check_symbol_exists(GPIO_V2_GET_LINE_IOCTL "linux/gpio.h" MUMBLE_HAVE_GPIO_V2_UAPI)
+
+	if(NOT MUMBLE_HAVE_GPIO_V2_UAPI)
+		message(FATAL_ERROR "gpio-ptt: <linux/gpio.h> does not provide the GPIO uAPI v2 (kernel headers >= 5.10 required). Install newer kernel headers or configure with -Dgpio-ptt=OFF.")
+	endif()
+
+	target_compile_definitions(mumble_client_lib PUBLIC "USE_GPIO_PTT")
 endif()
 
 if(translations)
